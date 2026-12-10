@@ -1,1 +1,27 @@
-
+name: Build APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Create Flutter project shell
+        run: |
+          flutter create --project-name maadalati --org com.codezone shell
+          cp -r lib shell/
+          cp pubspec.yaml shell/pubspec.yaml
+          sed -i 's/android:label="maadalati"/android:label="معادلاتي"/' shell/android/app/src/main/AndroidManifest.xml
+      - name: Build APK
+        working-directory: shell
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: shell/build/app/outputs/flutter-apk/app-release.apk
+ 
